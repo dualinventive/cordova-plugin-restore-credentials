@@ -1,0 +1,25 @@
+{
+  "name": "cordova-plugin-restore-credentials",
+  "version": "0.0.1",
+  "description": "Android Credential Manager Restore Credentials for Cordova: silently sign users back in after restoring the app on a new device.",
+  "files": [
+    "plugin.xml",
+    "www/",
+    "src/",
+    "README.md"
+  ],
+  "cordova": {
+    "id": "cordova-plugin-restore-credentials",
+    "platforms": [
+      "android",
+      "ios"
+    ]
+  },
+  "keywords": [
+    "ecosystem:cordova",
+    "cordova-android",
+    "cordova-ios"
+  ],
+  "author": "",
+  "license": "ISC"
+}

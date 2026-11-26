@@ -1,0 +1,38 @@
+<?xml version='1.0' encoding='utf-8'?>
+<plugin id="cordova-plugin-restore-credentials" version="0.0.1"
+        xmlns="http://apache.org/cordova/ns/plugins/1.0"
+        xmlns:android="http://schemas.android.com/apk/res/android">
+    <name>RestoreCredentials</name>
+    <description>Android Credential Manager Restore Credentials: silently sign users back in after restoring the app on a new device.</description>
+    <license>ISC</license>
+
+    <js-module name="RestoreCredentials" src="www/RestoreCredentials.js">
+        <clobbers target="cordova.plugins.RestoreCredentials" />
+    </js-module>
+
+    <platform name="android">
+        <!-- Restore Credentials needs androidx.credentials >= 1.5.0 -->
+        <preference name="ANDROIDX_CREDENTIALS_VERSION" default="1.7.0-alpha03" />
+        <framework src="androidx.credentials:credentials:$ANDROIDX_CREDENTIALS_VERSION" />
+        <framework src="androidx.credentials:credentials-play-services-auth:$ANDROIDX_CREDENTIALS_VERSION" />
+
+        <config-file parent="/*" target="res/xml/config.xml">
+            <feature name="RestoreCredentials">
+                <param name="android-package" value="cordova.plugin.restore.credentials.RestoreCredentials" />
+            </feature>
+        </config-file>
+
+        <source-file src="src/android/RestoreCredentials.java" target-dir="src/cordova/plugin/restore/credentials" />
+        <source-file src="src/android/RestoreCredentialsHelper.java" target-dir="src/cordova/plugin/restore/credentials" />
+        <source-file src="src/android/RestoreCredentialsBackupAgent.java" target-dir="src/cordova/plugin/restore/credentials" />
+    </platform>
+
+    <platform name="ios">
+        <config-file parent="/*" target="config.xml">
+            <feature name="RestoreCredentials">
+                <param name="ios-package" value="RestoreCredentials" />
+            </feature>
+        </config-file>
+        <source-file src="src/ios/RestoreCredentials.m" />
+    </platform>
+</plugin>

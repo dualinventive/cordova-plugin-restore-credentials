@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: https://ssl.gstatic.com 'unsafe-eval'; connect-src *; style-src 'self' 'unsafe-inline'; media-src *; img-src 'self' data: content:;">
+        <meta name="format-detection" content="telephone=no">
+        <meta name="viewport" content="initial-scale=1, width=device-width, viewport-fit=cover">
+        <meta name="color-scheme" content="light dark">
+        <link rel="stylesheet" href="css/index.css">
+        <title>RestoreCredentials Example</title>
+    </head>
+    <body>
+        <main class="app">
+            <h1>RestoreCredentials</h1>
+            <p id="status" class="status">Waiting for deviceready…</p>
+
+            <section class="card">
+                <h2>State</h2>
+                <dl class="state">
+                    <dt>Supported</dt><dd id="stSupported">–</dd>
+                    <dt>Signed in as</dt><dd id="stUser">–</dd>
+                    <dt>Restore key synced</dt><dd id="stSynced">–</dd>
+                </dl>
+            </section>
+
+            <section class="card">
+                <h2>Backend</h2>
+                <label for="serverUrl">Server URL (empty = in-app mock)</label>
+                <input id="serverUrl" type="url" placeholder="https://xyz.trycloudflare.com" value="https://8c83-2001-4c3c-2603-400-a8dd-780a-2dec-1103.ngrok-free.app" autocomplete="off">
+                <label for="rpId">Mock relying party ID</label>
+                <input id="rpId" type="text" value="example.com" autocomplete="off">
+                <label for="username">Username</label>
+                <input id="username" type="text" value="alice@example.com" autocomplete="off">
+            </section>
+
+            <section class="card">
+                <h2>Lifecycle</h2>
+                <div class="buttons">
+                    <button id="signInBtn" disabled>1. Sign in + create restore key</button>
+                    <button id="restoreBtn" class="secondary" disabled>2. Sign in with restore key</button>
+                    <button id="signOutBtn" class="secondary" disabled>3. Sign out (clear restore key)</button>
+                    <button id="sessionBtn" class="secondary" disabled>Check session (401 clears restore key)</button>
+                    <button id="revokeBtn" class="secondary" disabled>Revoke all sessions (password reset)</button>
+                    <button id="bgBtn" class="secondary" disabled>Check background restore result</button>
+                </div>
+            </section>
+
+            <section class="card">
+                <h2>Log <button id="clearBtn" class="link">clear</button></h2>
+                <pre id="log"></pre>
+            </section>
+        </main>
+        <script src="cordova.js"></script>
+        <script src="js/backend.js"></script>
+        <script src="js/index.js"></script>
+    </body>
+</html>

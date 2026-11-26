@@ -1,0 +1,38 @@
+<?xml version='1.0' encoding='utf-8'?>
+<widget id="com.example.restorecredentials" version="1.0.0" xmlns="http://www.w3.org/ns/widgets" xmlns:android="http://schemas.android.com/apk/res/android" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+    <name>RestoreCredentials Example</name>
+    <description>Example app for cordova-plugin-restore-credentials</description>
+    <content src="index.html" />
+    <allow-intent href="http://*/*" />
+    <allow-intent href="https://*/*" />
+
+    <platform name="android">
+        <!--
+          Tier 1 (background) restore. allowBackup isn't set, so it defaults to true.
+          Register the plugin's BackupAgent, and set fullBackupOnly="true" so Auto Backup
+          keeps backing up app data. Leave this out if your app already has its own BackupAgent.
+        -->
+        <!--
+          networkSecurityConfig (development only) allows plain HTTP to localhost, for
+          reaching the example backend through `adb reverse`.
+        -->
+        <edit-config file="app/src/main/AndroidManifest.xml" target="/manifest/application" mode="merge">
+            <application android:backupAgent="cordova.plugin.restore.credentials.RestoreCredentialsBackupAgent"
+                         android:fullBackupOnly="true"
+                         android:networkSecurityConfig="@xml/network_security_config" />
+        </edit-config>
+        <resource-file src="res/android/network_security_config.xml" target="app/src/main/res/xml/network_security_config.xml" />
+
+        <!--
+          Endpoints the BackupAgent calls during device setup. Until they are set, the agent
+          logs a warning and does nothing, and the foreground restore in www/js/index.js
+          handles sign-in.
+            GET  options URL -> PublicKeyCredentialRequestOptions JSON (unauthenticated)
+            POST verify URL  <- authenticationResponseJson, returns your session payload
+        -->
+        <!--
+        <preference name="RestoreCredentialsAuthOptionsUrl" value="https://example.com/webauthn/restore/options" />
+        <preference name="RestoreCredentialsAuthVerifyUrl" value="https://example.com/webauthn/restore/verify" />
+        -->
+    </platform>
+</widget>

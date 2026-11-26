@@ -1,0 +1,20 @@
+{
+  "name": "restore-credentials-example-backend",
+  "version": "1.0.0",
+  "description": "Example WebAuthn relying party server for cordova-plugin-restore-credentials",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test",
+    "dev:device": "node scripts/dev-device.js"
+  },
+  "type": "module",
+  "dependencies": {
+    "@simplewebauthn/server": "^14.1.0",
+    "express": "^5.3.0"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=20.11"
+  }
+}
