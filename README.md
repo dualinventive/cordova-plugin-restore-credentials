@@ -154,7 +154,7 @@ talks to your server directly. Enable it in your app's `config.xml`:
 <widget xmlns:android="http://schemas.android.com/apk/res/android">
   <platform name="android">
     <edit-config file="app/src/main/AndroidManifest.xml" target="/manifest/application" mode="merge">
-      <application android:backupAgent="cordova.plugin.restore.credentials.RestoreCredentialsBackupAgent"
+      <application android:backupAgent="com.dualinventive.cordova.credentials.RestoreCredentialsBackupAgent"
                    android:fullBackupOnly="true" />
     </edit-config>
     <!-- GET: returns PublicKeyCredentialRequestOptions JSON -->

@@ -1,4 +1,4 @@
-package cordova.plugin.restore.credentials;
+package com.dualinventive.cordova.credentials;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;

@@ -1,4 +1,4 @@
-package cordova.plugin.restore.credentials;
+package com.dualinventive.cordova.credentials;
 
 import android.app.backup.BackupAgent;
 import android.app.backup.BackupDataInput;

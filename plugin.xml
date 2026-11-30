@@ -18,13 +18,13 @@
 
         <config-file parent="/*" target="res/xml/config.xml">
             <feature name="RestoreCredentials">
-                <param name="android-package" value="cordova.plugin.restore.credentials.RestoreCredentials" />
+                <param name="android-package" value="com.dualinventive.cordova.credentials.RestoreCredentials" />
             </feature>
         </config-file>
 
-        <source-file src="src/android/RestoreCredentials.java" target-dir="src/cordova/plugin/restore/credentials" />
-        <source-file src="src/android/RestoreCredentialsHelper.java" target-dir="src/cordova/plugin/restore/credentials" />
-        <source-file src="src/android/RestoreCredentialsBackupAgent.java" target-dir="src/cordova/plugin/restore/credentials" />
+        <source-file src="src/android/RestoreCredentials.java" target-dir="src/com/dualinventive/cordova/credentials" />
+        <source-file src="src/android/RestoreCredentialsHelper.java" target-dir="src/com/dualinventive/cordova/credentials" />
+        <source-file src="src/android/RestoreCredentialsBackupAgent.java" target-dir="src/com/dualinventive/cordova/credentials" />
     </platform>
 
     <platform name="ios">

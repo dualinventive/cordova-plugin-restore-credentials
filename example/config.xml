@@ -17,7 +17,7 @@
           reaching the example backend through `adb reverse`.
         -->
         <edit-config file="app/src/main/AndroidManifest.xml" target="/manifest/application" mode="merge">
-            <application android:backupAgent="cordova.plugin.restore.credentials.RestoreCredentialsBackupAgent"
+            <application android:backupAgent="com.dualinventive.cordova.credentials.RestoreCredentialsBackupAgent"
                          android:fullBackupOnly="true"
                          android:networkSecurityConfig="@xml/network_security_config" />
         </edit-config>
