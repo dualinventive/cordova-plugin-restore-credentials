@@ -37,10 +37,10 @@ Logs, logcat and a screenshot go to `e2e/artifacts/`.
 
 CI uses `system-images;android-37.0;google_apis_playstore;x86_64`. The image matters:
 
-| Image | Play services | Result |
-|---|---|---|
-| android-35 google_apis_playstore | 24.23.35 | `RestoreCredential.API is not available on this device` (API_UNAVAILABLE, 17) |
-| android-37.0 google_apis_playstore | 26.11.36 | all tests pass, no Google account needed |
+| Image                              | Play services | Result                                                                        |
+|------------------------------------|---------------|-------------------------------------------------------------------------------|
+| android-35 google_apis_playstore   | 24.23.35      | `RestoreCredential.API is not available on this device` (API_UNAVAILABLE, 17) |
+| android-37.0 google_apis_playstore | 26.11.36      | all tests pass, no Google account needed                                      |
 
 `start-emulator.sh` disables Play Store on the emulator, so Play Store can't update Play
 services in the middle of a run.
