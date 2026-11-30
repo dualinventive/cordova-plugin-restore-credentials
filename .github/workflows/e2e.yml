@@ -82,23 +82,40 @@ jobs:
             example/package-lock.json
             example-backend/package-lock.json
 
+      - name: Install dependencies
+        run: |
+          npm ci --prefix example-backend
+          npm ci --prefix example
+
+      # Cordova runs `gradle wrapper` with whatever Gradle is on PATH before every build,
+      # then builds with the wrapper's Gradle. Putting that same version on PATH, and
+      # giving both runs the same JVM args (below), lets the build reuse the daemon
+      # started for the wrapper step instead of cold-starting a second one.
+      - name: Read Cordova's Gradle version
+        id: cordova-gradle
+        run: echo "version=$(node -p "require('./example/node_modules/cordova-android/framework/cdv-gradle-config-defaults.json').GRADLE_VERSION")" >> "$GITHUB_OUTPUT"
+
       - uses: gradle/actions/setup-gradle@v6
         with:
+          gradle-version: ${{ steps.cordova-gradle.outputs.version }}
           # Lets setup-gradle save and restore the configuration cache between runs (its
           # entries can contain secrets, so they're encrypted). Generate a key with
           # `openssl rand -base64 16` and add it as a repository secret. Without the
           # secret the build still works; the configuration cache just isn't reused.
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
-      - name: Install dependencies
-        run: |
-          npm ci --prefix example-backend
-          npm ci --prefix example
-
       - name: Build example app
         working-directory: example
         run: |
           npm run setup
+          # User-level gradle.properties applies to both the wrapper step and the build:
+          # - org.gradle.caching: reuse task outputs from earlier runs (the build cache
+          #   lives in Gradle User Home, which setup-gradle caches)
+          # - the project's own jvmargs, so both runs can share one daemon
+          {
+            echo "org.gradle.caching=true"
+            grep '^org.gradle.jvmargs=' platforms/android/gradle.properties || true
+          } >> "$GRADLE_USER_HOME/gradle.properties"
           npx cordova build android -- --gradleArg=--configuration-cache
 
       - name: Wait for emulator
