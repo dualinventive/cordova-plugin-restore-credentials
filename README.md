@@ -5,11 +5,11 @@ Cordova wrapper for Android Credential Manager's
 When a user restores your app on a new device, it signs them back in silently,
 whatever sign-in method you normally use.
 
-| Platform | Support |
-|---|---|
-| Android 9+ (API 28), Google Play services 24.22+ | Full |
-| Android < 9 | `isSupported()` resolves `false`; create and get reject with `UNSUPPORTED` |
-| iOS | No equivalent API. Create and get reject with `UNSUPPORTED`; clear and the sync-flag calls are no-ops |
+| Platform                                         | Support                                                                                               |
+|--------------------------------------------------|-------------------------------------------------------------------------------------------------------|
+| Android 9+ (API 28), Google Play services 24.22+ | Full                                                                                                  |
+| Android < 9                                      | `isSupported()` resolves `false`; create and get reject with `UNSUPPORTED`                            |
+| iOS                                              | No equivalent API. Create and get reject with `UNSUPPORTED`; clear and the sync-flag calls are no-ops |
 
 This plugin is the client side only. **You need a WebAuthn relying party server**
 (see [Backend requirements](#backend-requirements)).
@@ -30,15 +30,15 @@ also accepts optional `(success, error)` callbacks. Rejections have the shape
 `PROVIDER_CONFIGURATION` (Google Play services is missing or too old: fall back to
 normal sign-in), `INVALID_REQUEST`, `CANCELLED` or `UNKNOWN`.
 
-| Method | Resolves to |
-|---|---|
-| `isSupported()` | `boolean` |
-| `createRestoreCredential(creationOptions)` | `{ registrationResponseJson, isCloudBackupEnabled }` |
-| `getRestoreCredential(requestOptions)` | `{ authenticationResponseJson }`, or `null` if there is no restore key |
-| `clearRestoreCredential()` | `undefined` |
-| `isRestoreCredentialSynced()` | `boolean` |
-| `setRestoreCredentialSynced(bool)` | `undefined` |
-| `consumeBackgroundRestoreResult()` | `{ status, serverResponse, timestamp }` or `null` |
+| Method                                     | Resolves to                                                            |
+|--------------------------------------------|------------------------------------------------------------------------|
+| `isSupported()`                            | `boolean`                                                              |
+| `createRestoreCredential(creationOptions)` | `{ registrationResponseJson, isCloudBackupEnabled }`                   |
+| `getRestoreCredential(requestOptions)`     | `{ authenticationResponseJson }`, or `null` if there is no restore key |
+| `clearRestoreCredential()`                 | `undefined`                                                            |
+| `isRestoreCredentialSynced()`              | `boolean`                                                              |
+| `setRestoreCredentialSynced(bool)`         | `undefined`                                                            |
+| `consumeBackgroundRestoreResult()`         | `{ status, serverResponse, timestamp }` or `null`                      |
 
 Options can be passed as an object or as a JSON string.
 
@@ -93,7 +93,7 @@ device setup, before the app is opened. A BackupAgent can't call into JS, so the
 talks to your server directly. Enable it in your app's `config.xml`:
 
 ```xml
-<widget ... xmlns:android="http://schemas.android.com/apk/res/android">
+<widget xmlns:android="http://schemas.android.com/apk/res/android">
   <platform name="android">
     <edit-config file="app/src/main/AndroidManifest.xml" target="/manifest/application" mode="merge">
       <application android:backupAgent="cordova.plugin.restore.credentials.RestoreCredentialsBackupAgent"
@@ -159,5 +159,6 @@ Use Android Studio's Backup and Restore tool, or `adb shell bmgr`. Cloud backup 
 needs `allowBackup="true"`; device-to-device testing works either way. See
 [Test Restore Credentials](https://developer.android.com/identity/sign-in/test-restore-credentials).
 
-There's a runnable example app in [`example/`](example/), and an example WebAuthn
-backend in [`example-backend/`](example-backend/).
+There's a runnable example app in [`example/`](example), an example WebAuthn
+backend in [`example-backend/`](example-backend), and an end-to-end test that runs
+both on an Android emulator in CI ([`e2e/`](e2e)).

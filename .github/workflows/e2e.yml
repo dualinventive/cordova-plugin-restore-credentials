@@ -1,0 +1,88 @@
+name: e2e
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: example-backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: example-backend/package-lock.json
+      - run: npm ci
+      - run: npm test
+
+  android:
+    name: Android e2e (example app + backend on emulator)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      # Needs a recent Google Play services build in the image: android-35's (24.23)
+      # doesn't have the Restore Credentials API yet. android-37.0's (26.11) does.
+      SYSTEM_IMAGE: system-images;android-37.0;google_apis_playstore;x86_64
+      EMULATOR_LOG: ${{ github.workspace }}/e2e/artifacts/emulator.log
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            example/package-lock.json
+            example-backend/package-lock.json
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Install dependencies
+        run: |
+          npm ci --prefix example-backend
+          npm ci --prefix example
+
+      - name: Build example app
+        working-directory: example
+        run: |
+          npm run setup
+          npx cordova build android
+
+      - name: Start emulator
+        run: |
+          mkdir -p e2e/artifacts
+          e2e/start-emulator.sh
+
+      - name: Run e2e tests
+        run: node e2e/run.mjs
+
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-artifacts
+          path: e2e/artifacts/
+          if-no-files-found: ignore
