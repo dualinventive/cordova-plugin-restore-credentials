@@ -77,10 +77,36 @@ jobs:
           npm run setup
           npx cordova build android -- --gradleArg=--configuration-cache
 
+      # The system image is ~2.7 GB unpacked. Restoring it from the Actions cache is faster
+      # than sdkmanager downloading and unzipping it, and doesn't depend on dl.google.com.
+      # start-emulator.sh sees the restored image as installed and skips the download.
+      # The cache pins the image revision; change the key suffix to pick up a newer one.
+      - name: Locate system image
+        id: sysimg
+        run: |
+          echo "dir=$ANDROID_HOME/${SYSTEM_IMAGE//;//}" >> "$GITHUB_OUTPUT"
+          echo "key=sysimg-${SYSTEM_IMAGE//;/-}-v1" >> "$GITHUB_OUTPUT"
+
+      - name: Restore system image
+        id: sysimg-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ steps.sysimg.outputs.dir }}
+          key: ${{ steps.sysimg.outputs.key }}
+
       - name: Start emulator
         run: |
           mkdir -p e2e/artifacts
           e2e/start-emulator.sh
+
+      # Saved right away, not at the end of the job: a plain actions/cache only saves when
+      # the job succeeds, and a failing test shouldn't mean downloading the image again.
+      - name: Save system image
+        if: steps.sysimg-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ steps.sysimg.outputs.dir }}
+          key: ${{ steps.sysimg.outputs.key }}
 
       - name: Run e2e tests
         run: node e2e/run.mjs
