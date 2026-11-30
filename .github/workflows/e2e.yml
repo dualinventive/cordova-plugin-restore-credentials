@@ -59,6 +59,12 @@ jobs:
             example-backend/package-lock.json
 
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          # Lets setup-gradle save and restore the configuration cache between runs (its
+          # entries can contain secrets, so they're encrypted). Generate a key with
+          # `openssl rand -base64 16` and add it as a repository secret. Without the
+          # secret the build still works; the configuration cache just isn't reused.
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
       - name: Install dependencies
         run: |
@@ -69,7 +75,7 @@ jobs:
         working-directory: example
         run: |
           npm run setup
-          npx cordova build android
+          npx cordova build android -- --gradleArg=--configuration-cache
 
       - name: Start emulator
         run: |
