@@ -18,8 +18,8 @@ jobs:
       run:
         working-directory: example-backend
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -37,7 +37,7 @@ jobs:
       SYSTEM_IMAGE: system-images;android-37.0;google_apis_playstore;x86_64
       EMULATOR_LOG: ${{ github.workspace }}/e2e/artifacts/emulator.log
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Enable KVM
         run: |
@@ -57,7 +57,7 @@ jobs:
 
       - name: Restore system image
         id: sysimg-cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: ${{ steps.sysimg.outputs.dir }}
           key: ${{ steps.sysimg.outputs.key }}
@@ -69,12 +69,12 @@ jobs:
           mkdir -p e2e/artifacts
           e2e/start-emulator.sh launch
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 17
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -82,7 +82,7 @@ jobs:
             example/package-lock.json
             example-backend/package-lock.json
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
         with:
           # Lets setup-gradle save and restore the configuration cache between runs (its
           # entries can contain secrets, so they're encrypted). Generate a key with
@@ -108,7 +108,7 @@ jobs:
       # the job succeeds, and a failing test shouldn't mean downloading the image again.
       - name: Save system image
         if: steps.sysimg-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: ${{ steps.sysimg.outputs.dir }}
           key: ${{ steps.sysimg.outputs.key }}
@@ -118,7 +118,7 @@ jobs:
 
       - name: Upload artifacts
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: e2e-artifacts
           path: e2e/artifacts/
