@@ -5,6 +5,12 @@ Cordova wrapper for Android Credential Manager's
 When a user restores your app on a new device, it signs them back in silently,
 whatever sign-in method you normally use.
 
+> [!NOTE]
+> This project was generated using AI ([Claude Code](https://claude.com/claude-code)).
+> That includes the plugin, the example app, the example backend and the end-to-end
+> tests. It has been tested on a physical Android device and an emulator, but review
+> the code before using it in production.
+
 | Platform                                         | Support                                                                                               |
 |--------------------------------------------------|-------------------------------------------------------------------------------------------------------|
 | Android 9+ (API 28), Google Play services 24.22+ | Full                                                                                                  |
