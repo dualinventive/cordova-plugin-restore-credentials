@@ -15,7 +15,7 @@
  * Needs Node 22+ (global WebSocket). The device needs Google Play services 24.22+ and Android 9+.
  */
 import { execFileSync, spawn } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
 import assert from 'node:assert/strict';
@@ -33,10 +33,31 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ---- adb ---------------------------------------------------------------------------------
 
+const SDK = process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT || path.join(homedir(), 'Android', 'Sdk');
+
 function findAdb() {
-    const sdk = process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT || path.join(homedir(), 'Android', 'Sdk');
-    const sdkAdb = path.join(sdk, 'platform-tools', 'adb');
+    const sdkAdb = path.join(SDK, 'platform-tools', 'adb');
     return existsSync(sdkAdb) ? sdkAdb : 'adb';
+}
+
+/**
+ * SHA-256 of the certificate that signed the APK ("AA:BB:…"). The app's WebAuthn origin
+ * is derived from it, so the backend must know it. Read from the APK itself rather than
+ * guessing which keystore Gradle used (on CI it isn't necessarily ~/.android/debug.keystore).
+ */
+function apkCertSha256(apk) {
+    if (process.env.ANDROID_CERT_SHA256) return process.env.ANDROID_CERT_SHA256;
+    const buildTools = path.join(SDK, 'build-tools');
+    const versions = existsSync(buildTools)
+        ? readdirSync(buildTools).filter((v) => existsSync(path.join(buildTools, v, 'apksigner')))
+            .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+        : [];
+    if (!versions.length) throw new Error(`apksigner not found in ${buildTools}; set ANDROID_CERT_SHA256`);
+    const apksigner = path.join(buildTools, versions.at(-1), 'apksigner');
+    const out = execFileSync(apksigner, ['verify', '--print-certs', apk], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 60000 });
+    const match = out.match(/certificate SHA-256 digest: ([0-9a-f]{64})/i);
+    if (!match) throw new Error(`No signer certificate in apksigner output for ${apk}`);
+    return match[1].toUpperCase().match(/../g).join(':');
 }
 const ADB = findAdb();
 const SERIAL = process.env.ADB_SERIAL ? ['-s', process.env.ADB_SERIAL] : [];
@@ -75,7 +96,13 @@ async function startBackend() {
     const dataDir = mkdtempSync(path.join(tmpdir(), 'rc-e2e-'));
     backend = spawn(process.execPath, ['server.js'], {
         cwd: path.join(ROOT, 'example-backend'),
-        env: { ...process.env, PORT: String(PORT), RP_ID: 'localhost', DB_FILE: path.join(dataDir, 'db.json') },
+        env: {
+            ...process.env,
+            PORT: String(PORT),
+            RP_ID: 'localhost',
+            DB_FILE: path.join(dataDir, 'db.json'),
+            ANDROID_CERT_SHA256: apkCertSha256(APK),
+        },
         stdio: ['ignore', 'pipe', 'pipe'],
     });
     for (const stream of [backend.stdout, backend.stderr]) {
